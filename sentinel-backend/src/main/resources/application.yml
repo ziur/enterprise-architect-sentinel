@@ -1,0 +1,173 @@
+# ===========================================================================
+# Enterprise Architect Sentinel — Backend Configuration
+# ===========================================================================
+# Convention: sensitive values are read from environment variables.
+# Never commit real secrets to source control.
+# Provide defaults only for local-dev convenience; override in prod via env.
+# ===========================================================================
+
+spring:
+  application:
+    name: sentinel-backend
+
+  # ── Database ─────────────────────────────────────────────────────────────
+  datasource:
+    url: jdbc:postgresql://${PGVECTOR_HOST:localhost}:${PGVECTOR_PORT:5432}/${PGVECTOR_DB:sentinel_db}
+    username: ${PGVECTOR_USER:sentinel}
+    password: ${PGVECTOR_PASSWORD:changeme}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  # ── JPA / Hibernate ───────────────────────────────────────────────────────
+  jpa:
+    hibernate:
+      # Use 'validate' in prod; switch to 'create-drop' for local dev only
+      ddl-auto: validate
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        jdbc:
+          batch_size: 25
+        order_inserts: true
+        order_updates: true
+
+  # ── Flyway (enable once migrations are ready) ─────────────────────────────
+  flyway:
+    enabled: false
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  # ── Security ──────────────────────────────────────────────────────────────
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Replace with your IdP's JWKS URI (Keycloak, Auth0, etc.)
+          jwk-set-uri: ${JWT_JWKS_URI:http://localhost:9090/auth/realms/sentinel/protocol/openid-connect/certs}
+
+  # ── Java 21 Virtual Threads ───────────────────────────────────────────────
+  threads:
+    virtual:
+      enabled: true
+
+  # ── Spring AI ─────────────────────────────────────────────────────────────
+  ai:
+    # --- Anthropic Claude ---
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:changeme}
+      chat:
+        enabled: true
+        options:
+          model: claude-sonnet-4
+          temperature: 0.1
+          max-tokens: 4096
+
+    # --- PGVector Vector Store ---
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 1024  # Claude Sonnet 4 embedding dimension
+        remove-existing-vector-store-table: false
+
+# ── Server ────────────────────────────────────────────────────────────────────
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /
+  compression:
+    enabled: true
+    mime-types: application/json,text/plain
+  shutdown: graceful
+
+# ── Actuator / Observability ──────────────────────────────────────────────────
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,loggers
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: 1.0   # Reduce to 0.1 in high-throughput prod
+
+# ── LangChain4j ───────────────────────────────────────────────────────────────
+# Spring Boot auto-configuration reads these properties and wires
+# ChatLanguageModel, EmbeddingModel, and related beans automatically.
+langchain4j:
+
+  open-ai:
+    # --- Chat model (code analysis, Q&A) ---
+    chat-model:
+      api-key: ${OPENAI_API_KEY:changeme}
+      model-name: gpt-4o
+      temperature: 0.1        # Low temperature for deterministic code analysis
+      max-tokens: 4096
+      timeout: PT120S         # ISO-8601 duration
+
+    # --- Embedding model (vector generation) ---
+    # text-embedding-3-large produces 3072-dim vectors; must match
+    # the pgvector index dimension below.
+    embedding-model:
+      api-key: ${OPENAI_API_KEY:changeme}
+      model-name: text-embedding-3-large
+      dimensions: 3072        # Explicit to guard against model default changes
+
+# ── PGVector EmbeddingStore ────────────────────────────────────────────────────
+# These properties are consumed by the EmbeddingStoreConfig @Configuration bean
+# (to be created). The LangChain4j PgVectorEmbeddingStore is NOT auto-configured
+# by the starter — it requires explicit bean definition wiring these values.
+sentinel:
+  pgvector:
+    host: ${PGVECTOR_HOST:localhost}
+    port: ${PGVECTOR_PORT:5432}
+    database: ${PGVECTOR_DB:sentinel_db}
+    user: ${PGVECTOR_USER:sentinel}
+    password: ${PGVECTOR_PASSWORD:changeme}
+    table: sentinel_embeddings
+    embedding-dimension: 3072   # Must match embedding-model dimensions above
+    index-type: HNSW            # HNSW for ANN search; IVFFlat is alternative
+
+  # ── LLM provider switch (for future multi-provider support) ───────────────
+  ai:
+    provider: ${AI_PROVIDER:openai}   # openai | anthropic | azure-openai
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:changeme}
+      model: claude-sonnet-4-6
+
+  # ── Ingestion pipeline configuration ─────────────────────────────────────
+  ingestion:
+    chunk-size: 1000        # Tokens per chunk
+    chunk-overlap: 100      # 10% overlap (100 out of 1000)
+    target-path: ${TARGET_CODEBASE_PATH:../target-codebase/spring-petclinic-microservices}
+    file-extensions: .java,.ts,.js,.xml,.yml,.yaml,.properties,.md
+    exclude-patterns: target,node_modules,.git,build,dist,*.class,*.jar
+
+# ── Logging ───────────────────────────────────────────────────────────────────
+logging:
+  level:
+    root: INFO
+    com.enterprise.sentinel: DEBUG
+    dev.langchain4j: INFO
+    org.springframework.ai: INFO
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"

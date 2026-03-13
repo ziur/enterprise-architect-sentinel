@@ -1,0 +1,54 @@
+<project_plan>
+    <vision>
+        Build an Enterprise Architect Sentinel for the Spring PetClinic ecosystem.
+    </vision>
+    <project_Description>
+        I am building the Enterprise Architect Sentinel. The goal of this project is to build an Agentic AI System that
+        serves as an intelligent "Co-Pilot" and "Gatekeeper" for large-scale Java/Spring and Angular architectures. It
+        aims to reduce the cognitive load on Senior Architects by automating codebase analysis, enforcing governance,
+        and providing a safe, "Human-in-the-Loop" (HITL) mechanism for architectural changes.
+    </project_Description>
+
+    <stages>
+        <stage index="1" title="Semantic Indexing">
+            <goal>Build a high-performance RAG pipeline to "read" and "understand" the target codebase.</goal>
+            <tech>Spring AI 2.0, Java 25 Virtual Threads.</tech>
+            <AI_Requirement>Use Spring AI 2.0 and LangChain4j splitters to handle Java/TypeScript syntax-aware
+                chunking.
+            </AI_Requirement>
+            <Key_Inputs>Spring PetClinic Source, PGVector Docker instance.</Key_Inputs>
+            <Key_Outputs>A searchable vector index of the entire microservice ecosystem.</Key_Outputs>
+        </stage>
+
+        <stage index="2" title="Governance and Onboarding">
+            <goal>Implement "Architectural Guardrails" and automated developer onboarding.</goal>
+            <AI_Requirement>Multimodal RAG (PDF + Code) and structured output generation.</AI_Requirement>
+            <Key_Inputs>Corporate Architecture PDF/Markdown, existing vector index</Key_Inputs>
+            <Key_Outputs>Automated audit reports flagging violations (e.g., direct DB access) and live Mermaid.js
+                diagrams for newcomers.
+            </Key_Outputs>
+
+        </stage>
+        <stage index="3" title="Autonomous Investigation (Tool-Use)">
+            <goal>Transform the Sentinel from a "searcher" into an "agent" that can investigate the system.</goal>
+            <AI_Requirement>Agentic ReAct loops and advanced function calling.</AI_Requirement>
+            <Key_Inputs>Custom Java @Tools (File IO, Maven Tree, Git History).</Key_Inputs>
+            <Key_Outputs>"Blast Radius" reports—predicting exactly which Angular components or Java services will break
+                if a specific change is made.
+            </Key_Outputs>
+        </stage>
+        <stage index="4" title="The Sentinel Dashboard (HITL and MCP)">
+            <goal>A professional interface for human-in-the-loop (HITL) governance.</goal>
+            <AI_Requirement>Streaming state management and standardized tool exposure via MCP.</AI_Requirement>
+            <Key_Inputs>Angular 21 Frontend, MCP (Model Context Protocol) SDK.</Key_Inputs>
+            <Key_Outputs>A real-time dashboard showing the "Agent's Thoughts" and an approval queue for high-risk
+                architectural changes.
+            </Key_Outputs>
+        </stage>
+    </stages>
+
+    <constraints>
+        <constraint>No direct cross-service database access.</constraint>
+        <constraint>Use Jakarta EE 11 / Spring Boot 4.0.3 standards.</constraint>
+    </constraints>
+</project_plan>

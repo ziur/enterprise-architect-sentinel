@@ -1,0 +1,42 @@
+# Test profile — overrides application.yml for unit/integration tests.
+# Uses H2 in PostgreSQL-compat mode to avoid requiring a live DB in CI.
+# For @DataJpaTest slices, H2 is wired automatically.
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    database-platform: org.hibernate.dialect.H2Dialect
+  flyway:
+    enabled: false
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:9090/test-jwks   # mocked in tests
+
+langchain4j:
+  open-ai:
+    chat-model:
+      api-key: test-key
+    embedding-model:
+      api-key: test-key
+
+sentinel:
+  pgvector:
+    host: localhost
+    port: 5432
+    database: test_db
+    user: test
+    password: test
+    embedding-dimension: 3072
+
+logging:
+  level:
+    root: WARN
+    com.enterprise.sentinel: DEBUG

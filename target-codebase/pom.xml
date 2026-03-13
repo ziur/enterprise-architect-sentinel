@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.enterprise.sentinel</groupId>
+        <artifactId>enterprise-architect-sentinel</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>target-codebase</artifactId>
+    <packaging>pom</packaging>
+    <name>Target Codebase (Analysis Placeholder)</name>
+    <description>
+        Mount point for external projects to be ingested and analysed by the
+        Sentinel AI engine. Drop or symlink external source trees here, or
+        configure sentinel-backend's IngestionService to point at this path.
+    </description>
+
+    <!--
+        This module intentionally has no source, dependencies, or build steps.
+        It participates in the reactor so Maven resolves it as part of the build
+        graph, enabling future tooling hooks (e.g., static analysis, SBOM
+        generation) to be added here without touching other modules.
+    -->
+
+</project>
